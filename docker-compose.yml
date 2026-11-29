@@ -4,7 +4,7 @@ services:
   postgres:
     image: postgres:16-alpine
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -41,6 +41,8 @@ services:
 
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
+    ports:
+      - "127.0.0.1:4000:4000"
     env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -51,7 +53,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
       minio: { condition: service_healthy }
-    command: ['sh', '-c', 'pnpm exec prisma migrate deploy && node dist/server.js']
+    command: ['sh', '-c', 'pnpm exec prisma migrate deploy && node dist/src/index.js']
     restart: unless-stopped
 
   web:
