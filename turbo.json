@@ -32,9 +32,16 @@
       "inputs": [
         "src/**/*.tsx",
         "src/**/*.ts",
-        "test/**/*.ts",
-        "test/**/*.tsx"
+        "test/**/*.{js,ts,tsx}",
+        "jest.config.js",
+        "prisma.test.config.ts",
+        "prisma/schema.prisma",
+        "prisma/migrations/**"
       ]
+    },
+    "coverage": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
     },
     "dev": {
       "cache": false,
