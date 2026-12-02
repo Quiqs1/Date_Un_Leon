@@ -29,6 +29,7 @@ out/
 .claude/
 .devin/
 .agents/
+.windsurf/
 
 # Logs & OS
 logs/
