@@ -14,6 +14,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export default function HomeScreen() {
   const router = useRouter();
 
+  const handleLike = () => {
+    Alert.alert('Date A Lion', 'Aún no hay perfiles cargados para dar Like.');
+  };
+
+  const handleNope = () => {
+    Alert.alert('Date A Lion', 'Aún no hay perfiles cargados para descartar.');
+  };
+
   const handleLogout = async () => {
     try {
       await AsyncStorage.removeItem('@access_token');
@@ -63,7 +71,7 @@ export default function HomeScreen() {
             styles.buttonNope,
             pressed && styles.buttonPressed,
           ]}
-          onPress={() => Alert.alert('Date A Lion', 'Aún no hay perfiles para descartar.')}
+          onPress={handleNope}
           accessibilityLabel="Descartar perfil"
         >
           <Ionicons name="close" size={40} color="#FF3B30" />
@@ -74,7 +82,7 @@ export default function HomeScreen() {
             styles.buttonLike,
             pressed && styles.buttonPressed,
           ]}
-          onPress={() => Alert.alert('Date A Lion', 'Aún no hay perfiles para dar Like.')}
+          onPress={handleLike}
           accessibilityLabel="Dar Like"
         >
           <Ionicons name="heart" size={40} color="#34C759" />
@@ -128,7 +136,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     textAlign: 'center',
   },
-  emptyText: { fontSize: 16, color: '#888888', textAlign: 'center', lineHeight: 24 },
+  emptyText: {
+    fontSize: 16,
+    color: '#888888',
+    textAlign: 'center',
+    lineHeight: 24,
+  },
   actionsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',

@@ -1,14 +1,15 @@
+
 import React, { useState } from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
+  FlatList,
+  Modal,
   Pressable,
   SafeAreaView,
   ScrollView,
-  Modal,
-  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -67,28 +68,39 @@ export default function RegisterScreen() {
       !phone ||
       !career
     ) {
-      showAlert('Campos incompletos', 'Ingresa nombre y apellido, además de completar todos los campos.');
+      showAlert(
+        'Campos incompletos',
+        'Ingresa nombre y apellido, además de completar todos los campos.',
+      );
       return;
     }
 
     if (!normalizedEmail.endsWith('@anahuac.mx')) {
-      showAlert('Correo inválido', 'Debes usar tu correo institucional (@anahuac.mx).');
+      showAlert(
+        'Correo inválido',
+        'Debes usar tu correo institucional (@anahuac.mx).',
+      );
       return;
     }
 
     if (password.length < 6) {
-      showAlert('Contraseña débil', 'La contraseña debe tener al menos 6 caracteres.');
+      showAlert(
+        'Contraseña débil',
+        'La contraseña debe tener al menos 6 caracteres.',
+      );
       return;
     }
 
     if (!/^\d{10}$/.test(phone)) {
-      showAlert('Teléfono inválido', 'Ingresa un número de teléfono de 10 dígitos.');
+      showAlert(
+        'Teléfono inválido',
+        'Ingresa un número de teléfono de 10 dígitos.',
+      );
       return;
     }
 
-    let session;
     try {
-      session = await registerUser({
+      const session = await registerUser({
         nombre,
         apellidos: apellidos.join(' '),
         username: normalizedUsername,
@@ -97,25 +109,24 @@ export default function RegisterScreen() {
         celular: phone,
         carrera: career,
       });
+
+      try {
+        await AsyncStorage.setItem('@access_token', session.accessToken);
+      } catch {
+        showAlert(
+          'Cuenta creada',
+          'No se pudo guardar la sesión en este dispositivo. Vuelve al inicio e inicia sesión.',
+        );
+        return;
+      }
+
+      router.replace('/home');
     } catch (error) {
       showAlert(
         'No se pudo crear la cuenta',
         error instanceof Error ? error.message : 'Ocurrió un error inesperado.',
       );
-      return;
     }
-
-    try {
-      await AsyncStorage.setItem('@access_token', session.accessToken);
-    } catch {
-      showAlert(
-        'Cuenta creada',
-        'No se pudo guardar la sesión en este dispositivo. Vuelve al inicio e inicia sesión.',
-      );
-      return;
-    }
-
-    router.replace('/home');
   };
 
   return (
@@ -247,7 +258,7 @@ export default function RegisterScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.alertCard}>
             <Text style={styles.alertIcon}>⚠️</Text>
-            <Text style={styles.modalTitle}>{alertTitle}</Text>
+            <Text style={styles.alertTitle}>{alertTitle}</Text>
             <Text style={styles.alertMessage}>{alertMessage}</Text>
             <Pressable
               style={styles.alertButton}
@@ -266,8 +277,19 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FF7A00' },
   scrollContent: { flexGrow: 1, justifyContent: 'center', padding: 24 },
   header: { marginBottom: 30, alignItems: 'center' },
-  title: { fontSize: 32, fontWeight: '900', color: '#000000', textAlign: 'center' },
-  subtitle: { fontSize: 16, color: '#000000', textAlign: 'center', marginTop: 8, fontWeight: '500' },
+  title: {
+    fontSize: 32,
+    fontWeight: '900',
+    color: '#000000',
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#000000',
+    textAlign: 'center',
+    marginTop: 8,
+    fontWeight: '500',
+  },
   form: { width: '100%' },
   input: {
     backgroundColor: '#FFFFFF',
@@ -308,14 +330,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
-  modalContent: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 20, maxHeight: '80%' },
-  modalTitle: { fontSize: 22, fontWeight: 'bold', color: '#000000', marginBottom: 16, textAlign: 'center' },
-  careerItem: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#EEEEEE' },
+  modalContent: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 20,
+    maxHeight: '80%',
+  },
+  modalTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#000000',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  careerItem: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEEEEE',
+  },
   careerText: { fontSize: 16, color: '#333333' },
-  closeButton: { marginTop: 16, backgroundColor: '#FF7A00', padding: 14, borderRadius: 10, alignItems: 'center' },
+  closeButton: {
+    marginTop: 16,
+    backgroundColor: '#FF7A00',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
   closeButtonText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 },
   alertCard: {
     backgroundColor: '#FFFFFF',
+    width: '100%',
     borderRadius: 20,
     padding: 24,
     alignItems: 'center',
@@ -326,6 +370,25 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   alertIcon: { fontSize: 50, marginBottom: 10 },
-  alertMessage: { fontSize: 16, color: '#555555', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
-  alertButton: { backgroundColor: '#FF7A00', width: '100%', padding: 16, borderRadius: 12, alignItems: 'center' },
+  alertTitle: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#000000',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  alertMessage: {
+    fontSize: 16,
+    color: '#555555',
+    textAlign: 'center',
+    marginBottom: 24,
+    lineHeight: 22,
+  },
+  alertButton: {
+    backgroundColor: '#FF7A00',
+    width: '100%',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
 });
