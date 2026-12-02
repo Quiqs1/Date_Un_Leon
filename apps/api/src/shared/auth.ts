@@ -2,13 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { AppError } from './app-error.js';
 
-declare global {
-  namespace Express {
-    interface Request {
-      userId?: number;
-    }
-  }
-}
+export type AuthenticatedRequest = Request & { userId?: number };
 
 function getSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET;
@@ -84,7 +78,7 @@ function verifyAccessToken(token: string): number {
 }
 
 export async function requireAuth(
-  req: Request,
+  req: AuthenticatedRequest,
   _res: Response,
   next: NextFunction,
 ): Promise<void> {
