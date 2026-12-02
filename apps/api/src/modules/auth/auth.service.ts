@@ -119,6 +119,16 @@ export async function login(identifierValue: unknown, passwordValue: unknown) {
     throw new AppError('Usuario/correo o contraseña incorrectos.', 401, 'INVALID_CREDENTIALS');
   }
 
-  const { password: _password, ...safeUser } = user;
+  const safeUser = {
+    id_user: user.id_user,
+    nombre: user.nombre,
+    apellidos: user.apellidos,
+    username: user.username,
+    correo: user.correo,
+    celular: user.celular,
+    id_carrera: user.id_carrera,
+    carrera: user.carrera,
+    createdAt: user.createdAt,
+  };
   return { user: safeUser, accessToken: await createAccessToken(user.id_user) };
 }
