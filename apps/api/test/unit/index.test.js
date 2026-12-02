@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { app } from '../dist/src/index.js';
+import { app } from '../../dist/src/index.js';
 
 test('GET /health returns service status', async () => {
   const response = await request(app).get('/health');

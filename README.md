@@ -20,15 +20,22 @@ pnpm lint
 pnpm typecheck
 ```
 
-Las pruebas de la API usan Jest y una base PostgreSQL separada de desarrollo.
-Para preparar la base de test y ejecutar las comprobaciones:
+Las pruebas unitarias de la API no requieren PostgreSQL:
 
 ```sh
-docker compose up -d postgres-test
-pnpm --filter @uniconnect/api db:test:migrate
 pnpm test
 pnpm coverage
 ```
 
-La URL de test está en `TEST_DATABASE_URL` en `.env`; la configuración de
-migraciones exige que apunte a `uniconnect_test` y no a la base de desarrollo.
+Las pruebas de integración sí requieren PostgreSQL. Usan exclusivamente
+`TEST_DATABASE_URL` (base `uniconnect_test`), aplican las migraciones antes de
+ejecutar Jest y cierran el cliente Prisma al terminar:
+
+```sh
+docker compose up -d --wait postgres-test
+pnpm test:integration
+```
+
+La configuración rechaza una URL ausente, una URL igual a `DATABASE_URL` o una
+base con otro nombre. En `.env.example`, la base de test está en el puerto
+5433 y separada de la base de desarrollo.

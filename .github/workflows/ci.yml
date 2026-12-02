@@ -67,6 +67,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Integration test
+        run: pnpm --filter @uniconnect/api test:integration
+
       - name: Build Web
         run: pnpm --filter @uniconnect/web build
 

@@ -10,6 +10,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:integration": "pnpm --filter @uniconnect/api test:integration",
     "coverage": "turbo run coverage",
     "prepare": "husky"
   },
