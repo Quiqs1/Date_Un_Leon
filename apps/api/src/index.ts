@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 import app from './app.js';
 import { validateAuthConfig } from './shared/auth.js';
+import { createPostImageUploadUrl } from './storage.js';
 
 const PORT = Number(process.env.PORT ?? 4000);
 
@@ -17,3 +18,20 @@ if (isMainModule) {
     console.log(`Servidor corriendo en el puerto ${PORT}`);
   });
 }
+
+app.post('/uploads/presign', async (req, res) => {
+  try {
+    const { contentType, contentLength } = req.body;
+
+    if (!contentType || typeof contentLength !== 'number') {
+      res.status(400).json({ error: 'Faltan contentType o contentLength' });
+      return;
+    }
+
+    const result = await createPostImageUploadUrl(contentType, contentLength);
+    res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Error al generar URL';
+    res.status(400).json({ error: message });
+  }
+});

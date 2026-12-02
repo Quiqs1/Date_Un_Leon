@@ -26,14 +26,14 @@ services:
 
   minio:
     image: adobe/s3mock:latest
-    ports: ['9000:9000', '9001:9001']
+    ports: ['9000:9090']
     environment:
-      initialBuckets: ${S3_BUCKET}
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${S3_BUCKET:-uniconnect-bucket}
     healthcheck:
       test: ['CMD-SHELL', 'exit 0']
       interval: 2s
       timeout: 3s
-      retries: 3
+      retries: 3   
 
   mailpit:
     image: axllent/mailpit
