@@ -9,6 +9,8 @@ RUN turbo prune @uniconnect/api --docker
 
 FROM base AS builder 
 
+ENV DATABASE_URL=postgresql://prisma:generate-only@localhost:5432/prisma
+
 COPY --from=pruner /apps/out/json/ .
 
 
@@ -33,7 +35,10 @@ COPY --from=builder /apps/apps/api/dist ./dist
 
 COPY --from=builder /apps/apps/api/prisma ./prisma
 
-RUN pnpm exec prisma generate && addgroup -S app && adduser -S app -G app && chown -R app:app /app
+RUN DATABASE_URL=postgresql://prisma:generate-only@localhost:5432/prisma pnpm exec prisma generate \
+    && addgroup -S app \
+    && adduser -S app -G app \
+    && chown -R app:app /app
 USER app
 EXPOSE 4000
 
