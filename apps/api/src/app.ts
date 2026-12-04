@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
+import matchesRoutes from './modules/matches/matches.routes.js';
 import { errorHandler } from './shared/error-handler.js';
 import prisma from './db.js';
 import { requireAuth } from './shared/auth.js';
@@ -33,6 +34,7 @@ export function createApp({
       methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'PATCH'],
     }),
   );
+  app.use('/users/me/photo', express.json({ limit: '2mb' }));
   app.use(express.json({ limit: '16kb' }));
   app.use(
     rateLimit({
@@ -54,6 +56,7 @@ export function createApp({
 
   app.use('/auth', authRoutes);
   app.use('/users', usersRoutes);
+  app.use('/matches', matchesRoutes);
   app.post('/uploads/presign', requireAuth, async (req, res, next) => {
     try {
       const { contentType, contentLength } = req.body;
