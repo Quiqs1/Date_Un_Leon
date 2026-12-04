@@ -6,6 +6,9 @@ import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import { errorHandler } from './shared/error-handler.js';
 import prisma from './db.js';
+import { requireAuth } from './shared/auth.js';
+import { AppError } from './shared/app-error.js';
+import { createPostImageUploadUrl } from './storage.js';
 
 interface AppOptions {
   allowedOrigins?: string[];
@@ -22,6 +25,7 @@ export function createApp({
   const app = express();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(
     cors({
@@ -50,6 +54,23 @@ export function createApp({
 
   app.use('/auth', authRoutes);
   app.use('/users', usersRoutes);
+  app.post('/uploads/presign', requireAuth, async (req, res, next) => {
+    try {
+      const { contentType, contentLength } = req.body;
+
+      if (!contentType || typeof contentLength !== 'number') {
+        next(new AppError('Faltan contentType o contentLength', 400, 'BAD_REQUEST'));
+        return;
+      }
+
+      const result = await createPostImageUploadUrl(contentType, contentLength);
+      res.json(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error al generar URL';
+      next(new AppError(message, 400, 'UPLOAD_ERROR'));
+    }
+  });
+
   app.use(errorHandler);
 
   return app;
