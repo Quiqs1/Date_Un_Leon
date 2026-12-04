@@ -4,17 +4,28 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "prebuild": "pnpm exec prisma generate",
     "build": "tsc",
-    "test": "jest --passWithNoTests",
+    "lint": "eslint .",
+    "test": "pnpm build && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.js --runInBand",
+    "test:integration": "pnpm build && pnpm db:test:migrate && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.integration.config.js --runInBand",
+    "coverage": "pnpm build && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.js --runInBand --coverage",
+    "db:test:migrate": "pnpm exec prisma migrate deploy --config prisma.test.config.ts",
+    "pretypecheck": "pnpm exec prisma generate",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "7.10.1",
     "cors": "^2.8.6",
+    "crypto": "^1.0.1",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {

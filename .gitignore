@@ -9,6 +9,7 @@ node_modules/
 
 # Build outputs
 dist/
+coverage/
 build/
 .next/
 out/
@@ -29,6 +30,7 @@ out/
 .claude/
 .devin/
 .agents/
+.windsurf/
 
 # Logs & OS
 logs/

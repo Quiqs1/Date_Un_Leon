@@ -1,26 +1,37 @@
-import express from 'express';
-import cors from 'cors';
-import prisma from './db.js'; 
+import 'dotenv/config';
+import { pathToFileURL } from 'node:url';
+import app from './app.js';
+import { validateAuthConfig } from './shared/auth.js';
+import { createPostImageUploadUrl } from './storage.js';
 
-const app = express();
-const PORT = process.env.PORT || 4000;
+const PORT = Number(process.env.PORT ?? 4000);
 
-app.use(cors());
-app.use(express.json());
-
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', message: 'API Date Un Leon funcionando' });
-});
-
-app.get('/db-check', async (req, res) => {
+app.post('/uploads/presign', async (req, res) => {
   try {
-    await prisma.$connect();
-    res.json({ status: 'ok', message: 'Conexión a la base de datos exitosa' });
+    const { contentType, contentLength } = req.body;
+
+    if (!contentType || typeof contentLength !== 'number') {
+      res.status(400).json({ error: 'Faltan contentType o contentLength' });
+      return;
+    }
+
+    const result = await createPostImageUploadUrl(contentType, contentLength);
+    res.json(result);
   } catch (error) {
-    res.status(500).json({ status: 'error', message: 'Fallo al conectar a la base de datos' });
+    const message = error instanceof Error ? error.message : 'Error al generar URL';
+    res.status(400).json({ error: message });
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor corriendo en el puerto ${PORT}`);
-});
+export { app };
+
+const isMainModule =
+  process.argv[1] !== undefined &&
+  import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isMainModule) {
+  validateAuthConfig();
+  app.listen(PORT, () => {
+    console.log(`Servidor corriendo en el puerto ${PORT}`);
+  });
+}

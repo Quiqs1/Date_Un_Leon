@@ -4,7 +4,7 @@ services:
   postgres:
     image: postgres:16-alpine
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -12,6 +12,22 @@ services:
     volumes: ['pgdata:/var/lib/postgresql/data']
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-test:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: uniconnect_test
+      POSTGRES_PASSWORD: test_only_password
+      POSTGRES_DB: uniconnect_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U uniconnect_test -d uniconnect_test']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -26,14 +42,14 @@ services:
 
   minio:
     image: adobe/s3mock:latest
-    ports: ['9000:9000', '9001:9001']
+    ports: ['9000:9090']
     environment:
-      initialBuckets: ${S3_BUCKET}
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${S3_BUCKET:-uniconnect-bucket}
     healthcheck:
       test: ['CMD-SHELL', 'exit 0']
       interval: 2s
       timeout: 3s
-      retries: 3
+      retries: 3   
 
   mailpit:
     image: axllent/mailpit
@@ -41,6 +57,8 @@ services:
 
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
+    ports:
+      - "127.0.0.1:4000:4000"
     env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
@@ -51,7 +69,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
       minio: { condition: service_healthy }
-    command: ['sh', '-c', 'pnpm exec prisma migrate deploy && node dist/server.js']
+    command: ['sh', '-c', 'pnpm exec prisma migrate deploy && node dist/src/index.js']
     restart: unless-stopped
 
   web:
