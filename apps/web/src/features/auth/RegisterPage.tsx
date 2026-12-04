@@ -50,14 +50,15 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Errors>({});
 
   const register = useMutation({
-    mutationFn: ({ confirmPassword: _c, ...input }: FormValues) =>
+            mutationFn: (input: FormValues) =>
       api.register({
-        ...input,
         nombre: input.nombre.trim(),
         apellidos: input.apellidos.trim(),
         username: input.username.trim().toLowerCase(),
         correo: input.correo.trim().toLowerCase(),
         celular: input.celular.trim(),
+        carrera: input.carrera,
+        password: input.password,
       }),
     onSuccess: (session) => {
       signIn(session);
