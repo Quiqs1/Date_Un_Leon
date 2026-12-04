@@ -23,27 +23,44 @@ export default function HomeScreen() {
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const fetchUsers = useCallback(async () => {
+    const token = await AsyncStorage.getItem('@auth_token');
+    if (!token) {
+      router.replace('/');
+      return null;
+    }
+    return getDiscoverUsers(token);
+  }, [router]);
+
   const loadUsers = useCallback(async () => {
     setLoading(true);
     setErrorMessage('');
     try {
-      const token = await AsyncStorage.getItem('@auth_token');
-      if (!token) {
-        router.replace('/');
-        return;
+      const loadedUsers = await fetchUsers();
+      if (loadedUsers) {
+        setUsers(loadedUsers);
+        setIndex(0);
       }
-      setUsers(await getDiscoverUsers(token));
-      setIndex(0);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar los perfiles.');
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [fetchUsers]);
 
   useEffect(() => {
-    void loadUsers();
-  }, [loadUsers]);
+    fetchUsers()
+      .then((loadedUsers) => {
+        if (loadedUsers) {
+          setUsers(loadedUsers);
+          setIndex(0);
+        }
+      })
+      .catch((error: unknown) => {
+        setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar los perfiles.');
+      })
+      .finally(() => setLoading(false));
+  }, [fetchUsers]);
 
   const current = users[index];
 

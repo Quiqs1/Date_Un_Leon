@@ -20,26 +20,38 @@ export default function MatchesScreen() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const fetchMatches = useCallback(async () => {
+    const token = await AsyncStorage.getItem('@auth_token');
+    if (!token) {
+      router.replace('/');
+      return null;
+    }
+    return getMatches(token);
+  }, [router]);
+
   const load = useCallback(async () => {
     setLoading(true);
     setErrorMessage('');
     try {
-      const token = await AsyncStorage.getItem('@auth_token');
-      if (!token) {
-        router.replace('/');
-        return;
-      }
-      setMatches(await getMatches(token));
+      const loadedMatches = await fetchMatches();
+      if (loadedMatches) setMatches(loadedMatches);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar tus matches.');
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [fetchMatches]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    fetchMatches()
+      .then((loadedMatches) => {
+        if (loadedMatches) setMatches(loadedMatches);
+      })
+      .catch((error: unknown) => {
+        setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar tus matches.');
+      })
+      .finally(() => setLoading(false));
+  }, [fetchMatches]);
 
   const renderItem = ({ item }: { item: MatchItem }) => {
     const u = item.user;

@@ -27,8 +27,8 @@ export default function LoginScreen() {
       const session = await login(identifier.toLowerCase(), password);
       await AsyncStorage.setItem('@auth_token', session.accessToken);
       router.replace('/home');
-    } catch (err: any) {
-      showAlert('Error de Acceso', err.message);
+    } catch (err: unknown) {
+      showAlert('Error de Acceso', err instanceof Error ? err.message : 'No se pudo iniciar sesión.');
     }
   };
 
