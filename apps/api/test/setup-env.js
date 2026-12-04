@@ -24,3 +24,4 @@ if (databaseName !== 'uniconnect_test') {
 }
 
 process.env.DATABASE_URL = testDatabaseUrl;
+process.env.JWT_SECRET = 'integration-test-only-secret-never-use-in-production';
