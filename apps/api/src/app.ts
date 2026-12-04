@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
+import socialRoutes from './modules/social/social.routes.js';
 import { errorHandler } from './shared/error-handler.js';
 import prisma from './db.js';
 import { requireAuth } from './shared/auth.js';
@@ -31,6 +32,7 @@ app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
+        skip: (req) => req.path.startsWith('/social'),
     standardHeaders: 'draft-8',
     legacyHeaders: false,
   }),
@@ -47,6 +49,7 @@ app.get('/db-check', async (_req, res) => {
 
 app.use('/auth', authRoutes);
 app.use('/users', usersRoutes);
+app.use('/social', socialRoutes);
 app.post('/uploads/presign', requireAuth, async (req, res, next) => {
   try {
     const { contentType, contentLength } = req.body;
