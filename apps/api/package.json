@@ -4,9 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "prebuild": "pnpm exec prisma generate",
     "build": "tsc",
-    "test": "pnpm build && node --test test/*.test.js",
-    "typecheck": "prisma generate && tsc --noEmit"
+    "lint": "eslint .",
+    "test": "pnpm build && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.js --runInBand",
+    "test:integration": "pnpm build && pnpm db:test:migrate && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.integration.config.js --runInBand",
+    "coverage": "pnpm build && node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.js --runInBand --coverage",
+    "db:test:migrate": "pnpm exec prisma migrate deploy --config prisma.test.config.ts",
+    "pretypecheck": "pnpm exec prisma generate",
+    "typecheck": "tsc --noEmit"
   },
   "type": "module",
   "dependencies": {

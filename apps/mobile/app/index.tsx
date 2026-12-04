@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TextInput,
-  Pressable,
-  SafeAreaView,
   Image,
   Modal,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -29,8 +29,12 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     const normalizedIdentifier = identifier.trim().toLowerCase();
+
     if (!normalizedIdentifier || !password) {
-      showAlert('Campos vacíos', 'Por favor ingresa tu correo o usuario y contraseña.');
+      showAlert(
+        'Campos vacíos',
+        'Por favor ingresa tu correo o usuario y contraseña.',
+      );
       return;
     }
 
@@ -38,7 +42,10 @@ export default function LoginScreen() {
       normalizedIdentifier.includes('@') &&
       !normalizedIdentifier.endsWith('@anahuac.mx')
     ) {
-      showAlert('Acceso denegado', 'Si usas correo, debe ser institucional (@anahuac.mx).');
+      showAlert(
+        'Acceso denegado',
+        'Si usas correo, debe ser institucional (@anahuac.mx).',
+      );
       return;
     }
 
@@ -65,7 +72,9 @@ export default function LoginScreen() {
 
         <View style={styles.header}>
           <Text style={styles.title}>Date A Lion</Text>
-          <Text style={styles.subtitle}>Conecta con tu manada universitaria</Text>
+          <Text style={styles.subtitle}>
+            Conecta con tu manada universitaria
+          </Text>
         </View>
 
         <View style={styles.form}>
@@ -136,8 +145,20 @@ const styles = StyleSheet.create({
   content: { flex: 1, justifyContent: 'center', padding: 24 },
   logo: { width: 120, height: 120, alignSelf: 'center', marginBottom: 10 },
   header: { marginBottom: 30, alignItems: 'center' },
-  title: { fontSize: 42, fontWeight: '900', color: '#000000', textAlign: 'center', letterSpacing: 1 },
-  subtitle: { fontSize: 16, color: '#000000', textAlign: 'center', marginTop: 8, fontWeight: '500' },
+  title: {
+    fontSize: 42,
+    fontWeight: '900',
+    color: '#000000',
+    textAlign: 'center',
+    letterSpacing: 1,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#000000',
+    textAlign: 'center',
+    marginTop: 8,
+    fontWeight: '500',
+  },
   form: { width: '100%' },
   input: {
     backgroundColor: '#FFFFFF',
@@ -167,7 +188,10 @@ const styles = StyleSheet.create({
     shadowRadius: 5,
     elevation: 5,
   },
-  buttonSecondary: { borderWidth: 2, borderColor: '#000000' },
+  buttonSecondary: {
+    borderWidth: 2,
+    borderColor: '#000000',
+  },
   buttonPressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   buttonText: { color: '#000000', fontSize: 16, fontWeight: 'bold' },
   modalOverlay: {
@@ -190,8 +214,26 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   alertIcon: { fontSize: 50, marginBottom: 10 },
-  alertTitle: { fontSize: 22, fontWeight: '900', color: '#000000', marginBottom: 8, textAlign: 'center' },
-  alertMessage: { fontSize: 16, color: '#555555', textAlign: 'center', marginBottom: 24, lineHeight: 22 },
-  alertButton: { backgroundColor: '#FF7A00', width: '100%', padding: 16, borderRadius: 12, alignItems: 'center' },
+  alertTitle: {
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#000000',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  alertMessage: {
+    fontSize: 16,
+    color: '#555555',
+    textAlign: 'center',
+    marginBottom: 24,
+    lineHeight: 22,
+  },
+  alertButton: {
+    backgroundColor: '#FF7A00',
+    width: '100%',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
   alertButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
 });

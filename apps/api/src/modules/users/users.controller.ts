@@ -1,16 +1,17 @@
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import * as usersService from './users.service.js';
 import { AppError } from '../../shared/app-error.js';
+import type { AuthenticatedRequest } from '../../shared/auth.js';
 
-function getUserId(req: Request): number {
+function getUserId(req: AuthenticatedRequest): number {
   if (!req.userId) throw new AppError('Debes iniciar sesión para continuar.', 401, 'UNAUTHORIZED');
   return req.userId;
 }
 
-export async function getProfile(req: Request, res: Response): Promise<void> {
+export async function getProfile(req: AuthenticatedRequest, res: Response): Promise<void> {
   res.json({ user: await usersService.getProfile(getUserId(req)) });
 }
 
-export async function updateProfile(req: Request, res: Response): Promise<void> {
+export async function updateProfile(req: AuthenticatedRequest, res: Response): Promise<void> {
   res.json({ user: await usersService.updateProfile(getUserId(req), req.body) });
 }
