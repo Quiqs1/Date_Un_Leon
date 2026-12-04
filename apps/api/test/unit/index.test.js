@@ -28,12 +28,13 @@ test('CORS allows configured origins and supported methods', async () => {
   const response = await request(testApp)
     .options('/health')
     .set('Origin', 'https://allowed.example')
-    .set('Access-Control-Request-Method', 'PATCH');
+    .set('Access-Control-Request-Method', 'PUT');
 
   expect(response.headers['access-control-allow-origin']).toBe(
     'https://allowed.example',
   );
   expect(response.headers['access-control-allow-methods']).toContain('PATCH');
+  expect(response.headers['access-control-allow-methods']).toContain('PUT');
   expect(response.headers['access-control-allow-methods']).not.toContain('DELETE');
 });
 

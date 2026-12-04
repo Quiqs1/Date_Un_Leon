@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
+import socialRoutes from './modules/social/social.routes.js';
 import matchesRoutes from './modules/matches/matches.routes.js';
 import { errorHandler } from './shared/error-handler.js';
 import prisma from './db.js';
@@ -31,7 +32,7 @@ export function createApp({
   app.use(
     cors({
       origin: allowedOrigins?.length ? allowedOrigins : false,
-      methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'PATCH'],
+      methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'PATCH', 'PUT'],
     }),
   );
   app.use('/users/me/photo', express.json({ limit: '2mb' }));
@@ -40,6 +41,7 @@ export function createApp({
     rateLimit({
       windowMs: 15 * 60 * 1000,
       limit: 100,
+      skip: (req) => req.path.startsWith('/social'),
       standardHeaders: 'draft-8',
       legacyHeaders: false,
     }),
@@ -56,6 +58,7 @@ export function createApp({
 
   app.use('/auth', authRoutes);
   app.use('/users', usersRoutes);
+  app.use('/social', socialRoutes);
   app.use('/matches', matchesRoutes);
   app.post('/uploads/presign', requireAuth, async (req, res, next) => {
     try {
