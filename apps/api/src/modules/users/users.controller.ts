@@ -15,3 +15,9 @@ export async function getProfile(req: AuthenticatedRequest, res: Response): Prom
 export async function updateProfile(req: AuthenticatedRequest, res: Response): Promise<void> {
   res.json({ user: await usersService.updateProfile(getUserId(req), req.body) });
 }
+export async function listDiscover(req: AuthenticatedRequest, res: Response): Promise<void> {
+  res.json({ users: await usersService.listDiscoverUsers(getUserId(req)) });
+}
+export async function updatePhoto(req: AuthenticatedRequest, res: Response): Promise<void> {
+  res.json(await usersService.updatePhoto(getUserId(req), req.body?.foto));
+}

@@ -9,6 +9,8 @@ const userFields = {
   correo: true,
   celular: true,
   id_carrera: true,
+  foto: true,
+  preferencias: true,
   carrera: { select: { nombre: true } },
   createdAt: true,
 } as const;
@@ -28,10 +30,11 @@ export interface UpdateProfileInput {
   username?: unknown;
   celular?: unknown;
   carrera?: unknown;
+  preferencias?: unknown;
 }
 
 export async function updateProfile(userId: number, input: UpdateProfileInput) {
-  const allowedFields = ['nombre', 'apellidos', 'username', 'celular', 'carrera'];
+  const allowedFields = ['nombre', 'apellidos', 'username', 'celular', 'carrera', 'preferencias'];
   if (
     typeof input !== 'object' ||
     input === null ||
@@ -47,6 +50,7 @@ export async function updateProfile(userId: number, input: UpdateProfileInput) {
     username?: string;
     celular?: string;
     id_carrera?: number;
+    preferencias?: string[];
   } = {};
 
   for (const field of ['nombre', 'apellidos', 'username', 'celular'] as const) {
@@ -79,6 +83,18 @@ export async function updateProfile(userId: number, input: UpdateProfileInput) {
     }
   }
 
+  const preferencias = input.preferencias;
+  if (preferencias !== undefined) {
+    if (
+      !Array.isArray(preferencias) ||
+      preferencias.length > 10 ||
+      preferencias.some((p) => typeof p !== 'string' || !p.trim() || p.length > 60)
+    ) {
+      throw new AppError('Las preferencias no son válidas.', 400, 'VALIDATION_ERROR');
+    }
+    data.preferencias = preferencias.map((p: string) => p.trim());
+  }
+
   return prisma.$transaction(async (transaction) => {
     if (typeof careerName === 'string') {
       const carrera = await transaction.carrera.upsert({
@@ -95,4 +111,36 @@ export async function updateProfile(userId: number, input: UpdateProfileInput) {
       select: userFields,
     });
   });
+}
+
+export async function listDiscoverUsers(userId: number) {
+  return prisma.user.findMany({
+    where: {
+      id_user: { not: userId },
+      likesRecibidos: { none: { id_usuario_origen: userId } },
+    },
+    select: {
+      id_user: true,
+      nombre: true,
+      apellidos: true,
+      username: true,
+      foto: true,
+      preferencias: true,
+      carrera: { select: { nombre: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 20,
+  });
+}
+
+export async function updatePhoto(userId: number, foto: unknown) {
+  if (
+    typeof foto !== 'string' ||
+    !foto.startsWith('data:image/jpeg;base64,') ||
+    foto.length > 1_500_000
+  ) {
+    throw new AppError('La foto no es válida o es demasiado grande.', 400, 'VALIDATION_ERROR');
+  }
+  await prisma.user.update({ where: { id_user: userId }, data: { foto } });
+  return { ok: true };
 }
