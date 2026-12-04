@@ -11,62 +11,75 @@ import { requireAuth } from './shared/auth.js';
 import { AppError } from './shared/app-error.js';
 import { createPostImageUploadUrl } from './storage.js';
 
+interface AppOptions {
+  allowedOrigins?: string[];
+  connectDatabase?: () => Promise<void>;
+}
 
-const app = express();
-const allowedOrigins = process.env.CORS_ORIGINS
-  ?.split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+export function createApp({
+  allowedOrigins = process.env.CORS_ORIGINS
+    ?.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+  connectDatabase = () => prisma.$connect(),
+}: AppOptions = {}) {
+  const app = express();
 
-app.disable('x-powered-by');
-app.set('trust proxy', 1);
-app.use(helmet());
-app.use(
-  cors({
-    origin: allowedOrigins?.length ? allowedOrigins : false,
-    methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'PATCH'],
-  }),
-);
-app.use(express.json({ limit: '16kb' }));
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 100,
-        skip: (req) => req.path.startsWith('/social'),
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-  }),
-);
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: allowedOrigins?.length ? allowedOrigins : false,
+      methods: ['GET', 'HEAD', 'OPTIONS', 'POST', 'PATCH'],
+    }),
+  );
+  app.use(express.json({ limit: '16kb' }));
+  app.use(
+    rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 100,
+      skip: (req) => req.path.startsWith('/social'),
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+    }),
+  );
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'API Date Un Leon funcionando' });
-});
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok', message: 'API Date Un Leon funcionando' });
+  });
 
-app.get('/db-check', async (_req, res) => {
-  await prisma.$connect();
-  res.json({ status: 'ok', message: 'Conexión a la base de datos exitosa' });
-});
+  app.get('/db-check', async (_req, res) => {
+    await connectDatabase();
+    res.json({ status: 'ok', message: 'Conexión a la base de datos exitosa' });
+  });
 
-app.use('/auth', authRoutes);
-app.use('/users', usersRoutes);
-app.use('/social', socialRoutes);
-app.post('/uploads/presign', requireAuth, async (req, res, next) => {
-  try {
-    const { contentType, contentLength } = req.body;
+  app.use('/auth', authRoutes);
+  app.use('/users', usersRoutes);
+  app.use('/social', socialRoutes);
+  app.post('/uploads/presign', requireAuth, async (req, res, next) => {
+    try {
+      const { contentType, contentLength } = req.body;
 
-    if (!contentType || typeof contentLength !== 'number') {
-      next(new AppError('Faltan contentType o contentLength', 400, 'BAD_REQUEST'));
-      return;
+      if (!contentType || typeof contentLength !== 'number') {
+        next(new AppError('Faltan contentType o contentLength', 400, 'BAD_REQUEST'));
+        return;
+      }
+
+      const result = await createPostImageUploadUrl(contentType, contentLength);
+      res.json(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Error al generar URL';
+      next(new AppError(message, 400, 'UPLOAD_ERROR'));
     }
+  });
 
-    const result = await createPostImageUploadUrl(contentType, contentLength);
-    res.json(result);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Error al generar URL';
-    next(new AppError(message, 400, 'UPLOAD_ERROR'));
-  }
-}); 
-app.use(errorHandler);
+  app.use(errorHandler);
+
+  return app;
+}
+
+const app = createApp();
 
 export { app };
 export default app;
