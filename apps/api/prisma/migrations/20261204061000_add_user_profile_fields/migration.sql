@@ -1,3 +1,0 @@
-ALTER TABLE "User"
-ADD COLUMN "foto" TEXT,
-ADD COLUMN "preferencias" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
