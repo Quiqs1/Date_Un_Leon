@@ -16,6 +16,8 @@ model User {
   celular    String?  @unique @db.VarChar(15)
   busco      String[] @default([])
   createdAt  DateTime @default(now())
+  foto          String?  @db.Text
+  preferencias String[] @default([])
 
   id_carrera Int?
   carrera    Carrera? @relation(fields: [id_carrera], references: [id_carrera], onDelete: SetNull)
