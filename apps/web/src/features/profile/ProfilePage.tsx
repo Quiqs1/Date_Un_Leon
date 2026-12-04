@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { UpdateProfileInput, UserProfile } from '../../lib/api';
-import { CARRERAS, rules } from '../../lib/carreras';
+import { BUSCO_OPCIONES, CARRERAS, rules } from '../../lib/carreras';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { SelectField, TextField } from '../../components/ui/Field';
@@ -51,6 +51,7 @@ export default function ProfilePage() {
   const [values, setValues] = useState<FormValues | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [saved, setSaved] = useState(false);
+  const [busco, setBusco] = useState<string[]>([]);
 
   if (profile.isPending) {
     return (
@@ -76,6 +77,7 @@ export default function ProfilePage() {
 
   function startEditing() {
     setValues(toForm(user));
+    setBusco(user.busco ?? []);
     setErrors({});
     setSaved(false);
     update.reset();
@@ -89,6 +91,7 @@ export default function ProfilePage() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     const changes = diff(user, values);
+    if ([...busco].sort().join('|') !== [...(user.busco ?? [])].sort().join('|')) changes.busco = busco;
     if (Object.keys(changes).length === 0) {
       setEditing(false);
       return;
@@ -163,6 +166,31 @@ export default function ProfilePage() {
                 error={errors.carrera}
               />
             </div>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-ink">¿Qué buscas?</legend>
+              <div className="flex flex-wrap gap-2">
+                {BUSCO_OPCIONES.map((opcion) => {
+                  const active = busco.includes(opcion.value);
+                  return (
+                    <button
+                      key={opcion.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setBusco((prev) =>
+                          prev.includes(opcion.value) ? prev.filter((v) => v !== opcion.value) : [...prev, opcion.value],
+                        )
+                      }
+                      className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
+                        active ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink hover:border-brand'
+                      }`}
+                    >
+                      <span aria-hidden="true">{opcion.emoji}</span> {opcion.value}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <p className="text-sm text-muted">El correo institucional no se puede cambiar.</p>
             <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
               <Button variant="ghost" onClick={() => setEditing(false)} disabled={update.isPending}>
@@ -178,6 +206,20 @@ export default function ProfilePage() {
             <Info label="Correo institucional" value={user.correo} />
             <Info label="Celular" value={user.celular ?? 'Sin registrar'} />
             <Info label="Carrera" value={user.carrera?.nombre ?? 'Sin registrar'} />
+            <div className="sm:col-span-2">
+              <dt className="text-sm text-muted">¿Qué buscas?</dt>
+              <dd className="mt-2 flex flex-wrap gap-2">
+                {(user.busco ?? []).length === 0 ? (
+                  <span className="text-muted">Sin elegir. Toca "Editar perfil" para agregarlo.</span>
+                ) : (
+                  (user.busco ?? []).map((item) => (
+                    <span key={item} className="rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand-dark">
+                      {BUSCO_OPCIONES.find((o) => o.value === item)?.emoji} {item}
+                    </span>
+                  ))
+                )}
+              </dd>
+            </div>
             <Info
               label="Miembro desde"
               value={Number.isNaN(createdAt.getTime()) ? '—' : dateFormatter.format(createdAt)}

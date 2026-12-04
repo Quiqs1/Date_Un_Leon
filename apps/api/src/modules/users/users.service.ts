@@ -8,6 +8,7 @@ const userFields = {
   username: true,
   correo: true,
   celular: true,
+  busco: true,
   id_carrera: true,
   carrera: { select: { nombre: true } },
   createdAt: true,
@@ -22,7 +23,18 @@ export async function getProfile(userId: number) {
   return user;
 }
 
+export const BUSCO_OPCIONES = [
+  'Compañero de estudio',
+  'Amistad',
+  'Ayuda con tareas',
+  'Equipo para proyectos',
+  'Salir a convivir',
+  'Algo casual',
+  'Relación',
+] as const;
+
 export interface UpdateProfileInput {
+  busco?: unknown;
   nombre?: unknown;
   apellidos?: unknown;
   username?: unknown;
@@ -31,7 +43,7 @@ export interface UpdateProfileInput {
 }
 
 export async function updateProfile(userId: number, input: UpdateProfileInput) {
-  const allowedFields = ['nombre', 'apellidos', 'username', 'celular', 'carrera'];
+  const allowedFields = ['nombre', 'apellidos', 'username', 'celular', 'carrera', 'busco'];
   if (
     typeof input !== 'object' ||
     input === null ||
@@ -47,6 +59,7 @@ export async function updateProfile(userId: number, input: UpdateProfileInput) {
     username?: string;
     celular?: string;
     id_carrera?: number;
+    busco?: string[];
   } = {};
 
   for (const field of ['nombre', 'apellidos', 'username', 'celular'] as const) {
@@ -70,6 +83,18 @@ export async function updateProfile(userId: number, input: UpdateProfileInput) {
       }
       data.celular = trimmed;
     }
+  }
+
+  if (input.busco !== undefined) {
+    const valid: readonly string[] = BUSCO_OPCIONES;
+    if (
+      !Array.isArray(input.busco) ||
+      input.busco.length > BUSCO_OPCIONES.length ||
+      !input.busco.every((item): item is string => typeof item === 'string' && valid.includes(item))
+    ) {
+      throw new AppError('Las opciones de "qué buscas" no son válidas.', 400, 'VALIDATION_ERROR');
+    }
+    data.busco = [...new Set<string>(input.busco)];
   }
 
   const careerName = input.carrera;

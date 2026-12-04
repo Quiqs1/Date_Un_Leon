@@ -1,22 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useProfile } from '../profile/useProfile';
 
-const proximamente = [
-  {
-    title: 'Descubrir',
-    text: 'Conoce a estudiantes con tus mismos gustos e intereses.',
-    icon: '🦁',
-  },
-  {
-    title: 'Matches',
-    text: 'Cuando ambos se den like, aparecerán aquí.',
-    icon: '🧡',
-  },
-  {
-    title: 'Chat',
-    text: 'Platica con tus matches en tiempo real.',
-    icon: '💬',
-  },
+const secciones = [
+  { title: 'Descubrir', text: 'Conoce a estudiantes con tus mismos gustos e intereses.', icon: '🦁', to: '/descubrir' },
+  { title: 'Matches', text: 'Cuando ambos se den like, aparecerán aquí.', icon: '🧡', to: '/matches' },
+  { title: 'Chat', text: 'Platica con tus matches.', icon: '💬', to: '/matches' },
 ];
 
 export default function HomePage() {
@@ -52,18 +40,23 @@ export default function HomePage() {
         </section>
       )}
 
-      <section aria-labelledby="proximamente-title">
-        <h2 id="proximamente-title" className="mb-4 text-lg font-semibold text-ink">
-          Próximamente
+      <section aria-labelledby="secciones-title">
+        <h2 id="secciones-title" className="mb-4 text-lg font-semibold text-ink">
+          ¿Qué quieres hacer?
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {proximamente.map((item) => (
-            <li key={item.title} className="rounded-2xl border border-line bg-surface p-5">
-              <span className="text-3xl" aria-hidden="true">
-                {item.icon}
-              </span>
-              <h3 className="mt-3 font-semibold text-ink">{item.title}</h3>
-              <p className="mt-1 text-sm text-muted">{item.text}</p>
+          {secciones.map((item) => (
+            <li key={item.title}>
+              <Link
+                to={item.to}
+                className="block h-full rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-brand"
+              >
+                <span className="text-3xl" aria-hidden="true">
+                  {item.icon}
+                </span>
+                <h3 className="mt-3 font-semibold text-ink">{item.title}</h3>
+                <p className="mt-1 text-sm text-muted">{item.text}</p>
+              </Link>
             </li>
           ))}
         </ul>
