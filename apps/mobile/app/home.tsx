@@ -49,17 +49,28 @@ export default function HomeScreen() {
   }, [fetchUsers]);
 
   useEffect(() => {
-    fetchUsers()
-      .then((loadedUsers) => {
-        if (loadedUsers) {
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const loadedUsers = await fetchUsers();
+        if (!cancelled && loadedUsers) {
           setUsers(loadedUsers);
           setIndex(0);
         }
-      })
-      .catch((error: unknown) => {
-        setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar los perfiles.');
-      })
-      .finally(() => setLoading(false));
+      } catch (error: unknown) {
+        if (!cancelled) {
+          setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar los perfiles.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [fetchUsers]);
 
   const current = users[index];

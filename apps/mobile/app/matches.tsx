@@ -43,14 +43,25 @@ export default function MatchesScreen() {
   }, [fetchMatches]);
 
   useEffect(() => {
-    fetchMatches()
-      .then((loadedMatches) => {
-        if (loadedMatches) setMatches(loadedMatches);
-      })
-      .catch((error: unknown) => {
-        setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar tus matches.');
-      })
-      .finally(() => setLoading(false));
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const loadedMatches = await fetchMatches();
+        if (!cancelled && loadedMatches) setMatches(loadedMatches);
+      } catch (error: unknown) {
+        if (!cancelled) {
+          setErrorMessage(error instanceof Error ? error.message : 'No se pudieron cargar tus matches.');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [fetchMatches]);
 
   const renderItem = ({ item }: { item: MatchItem }) => {
